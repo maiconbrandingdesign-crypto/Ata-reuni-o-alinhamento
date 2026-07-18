@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório de Reunião · Onboarding Gamarvel · Maicon Oliveira</title>
+<style>
+  @font-face{
+    font-family:'LT Wave';
+    src:url('data:font/otf;base64,{{FONT_BASE64}}') format('opentype');
+    font-weight:500;
+    font-display:swap;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root{
+    --black:#08080a;
+    --panel:#111114;
+    --panel-2:#0d0d10;
+    --line:rgba(255,255,255,0.08);
+    --off:#f3f1ea;
+    --mute:#9a988f;
+    --mute-2:#6b6a63;
+    --yellow:#ffb600;
+    --orange:#ff5500;
+    --grad:linear-gradient(115deg, var(--yellow) 0%, #ff8a00 45%, var(--orange) 100%);
+    --grad-soft:linear-gradient(115deg, rgba(255,182,0,0.16), rgba(255,85,0,0.16));
+    --ease:cubic-bezier(.16,.84,.44,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--off);
+    font-family:'Inter',-apple-system,sans-serif;
+    font-weight:400;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--orange);color:#0a0a0a;}
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
+
+  h1,h2,h3,.display{
+    font-family:'LT Wave','Inter',sans-serif;
+    font-weight:500;
+    line-height:1.05;
+    letter-spacing:-0.01em;
+  }
+
+  .eyebrow{
+    font-size:12.5px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;
+    color:var(--mute);display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:24px;height:1px;background:var(--grad);display:inline-block;}
+
+  .grad-text{
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+
+  /* ---------- progress bar + cursor glow ---------- */
+  .progress-bar{
+    position:fixed;top:0;left:0;height:2px;width:0%;
+    background:var(--grad);z-index:10000;
+    box-shadow:0 0 10px rgba(255,140,0,0.6);
+    transition:width .12s linear;
+  }
+  .cursor-glow{
+    pointer-events:none;position:fixed;top:0;left:0;
+    width:360px;height:360px;
+    background:radial-gradient(circle, rgba(255,140,0,0.10) 0%, transparent 70%);
+    border-radius:50%;transform:translate(-50%,-50%);
+    z-index:9998;opacity:0;transition:opacity .4s ease;
+  }
+  .cursor-glow.active{opacity:1;}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease), transform .9s var(--ease);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+  .reveal-d1.in{transition-delay:.08s;}
+  .reveal-d2.in{transition-delay:.16s;}
+  .reveal-d3.in{transition-delay:.24s;}
+  .reveal-d4.in{transition-delay:.32s;}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    padding:20px 0;
+    background:linear-gradient(180deg, rgba(8,8,10,0.92), rgba(8,8,10,0));
+    backdrop-filter:blur(8px);
+    transition:padding .4s var(--ease), background .4s var(--ease);
+  }
+  header.scrolled{padding:13px 0;background:rgba(8,8,10,0.88);box-shadow:0 1px 0 var(--line);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  .nav-logo{height:24px;width:auto;flex-shrink:0;}
+  .nav-links{display:flex;gap:6px;}
+  .nav-link{
+    font-size:13px;color:var(--mute);padding:8px 15px;border-radius:100px;
+    position:relative;transition:color .3s ease, background .3s ease;
+  }
+  .nav-link:hover{color:var(--off);}
+  .nav-link.active{color:#140b00;background:var(--grad);font-weight:600;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;min-height:92svh;display:flex;flex-direction:column;justify-content:center;
+    padding-top:130px;padding-bottom:90px;overflow:hidden;
+  }
+  .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;}
+  .hero-noise{
+    position:absolute;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity:0.5;
+  }
+  .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.3;will-change:transform;}
+  .blob-1{width:480px;height:480px;background:var(--orange);top:-140px;right:-120px;animation:float1 18s ease-in-out infinite;}
+  .blob-2{width:400px;height:400px;background:var(--yellow);bottom:-160px;left:-100px;animation:float2 22s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-40px,50px) scale(1.12);}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(50px,-30px) scale(1.08);}}
+  .hero-grid{
+    position:absolute;inset:0;z-index:0;opacity:0.5;
+    background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 70% 60% at 55% 40%, #000 30%, transparent 75%);
+    mask-image:radial-gradient(ellipse 70% 60% at 55% 40%, #000 30%, transparent 75%);
+    transition:transform .5s ease-out;
+  }
+  .hero-inner{position:relative;z-index:2;}
+  .hero-eyebrow{margin-bottom:26px;}
+  .hero h1{font-size:clamp(40px, 6.6vw, 88px);color:var(--off);}
+  .hero h1 .line{display:block;overflow:hidden;}
+  .hero h1 .line span{display:block;transform:translateY(110%);animation:lineup 1s var(--ease) forwards;}
+  .hero h1 .line:nth-child(1) span{animation-delay:.15s;}
+  .hero h1 .line:nth-child(2) span{animation-delay:.30s;}
+  @keyframes lineup{to{transform:translateY(0);}}
+  .hero-sub{margin-top:26px;max-width:580px;font-size:16.5px;line-height:1.7;color:var(--mute);opacity:0;animation:fadein .9s var(--ease) forwards;animation-delay:.7s;}
+  @keyframes fadein{to{opacity:1;}}
+  .hero-meta{margin-top:48px;display:flex;flex-wrap:wrap;gap:12px;opacity:0;animation:fadein .9s var(--ease) forwards;animation-delay:.9s;}
+  .pill{display:flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid var(--line);border-radius:100px;font-size:13px;color:var(--off);background:rgba(255,255,255,0.02);transition:transform .3s var(--ease), border-color .3s var(--ease);}
+  .pill:hover{transform:translateY(-2px);border-color:rgba(255,150,0,0.35);}
+  .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--grad);}
+  .pill svg{width:14px;height:14px;color:var(--yellow);}
+  .scroll-cue{position:absolute;bottom:34px;left:32px;z-index:2;display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--mute-2);}
+  .scroll-cue .track{width:1px;height:44px;background:var(--line);position:relative;overflow:hidden;}
+  .scroll-cue .track::after{content:'';position:absolute;top:-40%;left:0;width:100%;height:40%;background:var(--grad);animation:scrolldown 1.8s ease-in-out infinite;}
+  @keyframes scrolldown{0%{top:-40%;}100%{top:100%;}}
+
+  /* ---------- sections ---------- */
+  section{position:relative;padding:110px 0;}
+  .section-alt{background:var(--panel);}
+  .section-head{max-width:660px;margin-bottom:56px;}
+  .section-head h2{font-size:clamp(30px,4.2vw,48px);margin-top:18px;color:var(--off);}
+  .section-head p{margin-top:18px;color:var(--mute);font-size:15.5px;line-height:1.7;max-width:560px;}
+
+  /* ---------- purpose ---------- */
+  .purpose-block{
+    border:1px solid var(--line);border-left:3px solid transparent;
+    border-image:linear-gradient(180deg, var(--yellow), var(--orange)) 1;
+    border-radius:0 18px 18px 0;
+    border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:linear-gradient(120deg, rgba(255,182,0,0.05), rgba(255,85,0,0.03));
+    padding:36px 40px;position:relative;overflow:hidden;
+  }
+  .purpose-block::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:rgba(255,255,255,0.05);transform:skewX(-20deg);animation:shimmer 4.5s ease-in-out infinite;}
+  @keyframes shimmer{0%{left:-100%;opacity:0;}20%{opacity:1;}80%{opacity:1;}100%{left:150%;opacity:0;}}
+  .purpose-block p{font-size:clamp(17px,2.2vw,21px);line-height:1.7;color:var(--off);position:relative;z-index:1;font-family:'LT Wave',sans-serif;}
+  .purpose-block p strong{color:transparent;background:var(--grad);-webkit-background-clip:text;background-clip:text;}
+
+  /* ---------- conclusions with spotlight ---------- */
+  .concl-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .concl-card{
+    position:relative;padding:34px 30px;border:1px solid var(--line);border-radius:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+    overflow:hidden;
+    transition:transform .4s var(--ease), border-color .4s var(--ease);
+  }
+  .concl-card::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,150,0,0.10), transparent 45%);
+    opacity:0;transition:opacity .4s ease;pointer-events:none;
+  }
+  .concl-card:hover{transform:translateY(-6px);border-color:rgba(255,150,0,0.35);}
+  .concl-card:hover::before{opacity:1;}
+  .concl-card > *{position:relative;z-index:1;}
+  .concl-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--grad-soft);border:1px solid rgba(255,150,0,0.25);margin-bottom:20px;transition:transform .4s var(--ease);}
+  .concl-card:hover .concl-icon{transform:rotate(-8deg) scale(1.08);}
+  .concl-icon svg{width:20px;height:20px;color:var(--yellow);}
+  .concl-card h3{font-size:18px;margin-bottom:12px;color:var(--off);}
+  .concl-card p{font-size:14px;color:var(--mute);line-height:1.7;}
+  .concl-card p strong{color:var(--off);font-weight:600;}
+
+  /* ---------- topic accordions ---------- */
+  .topic-block{
+    border:1px solid var(--line);border-radius:18px;margin-bottom:16px;overflow:hidden;
+    background:linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0));
+    transition:border-color .4s var(--ease);
+  }
+  .topic-block.open{border-color:rgba(255,150,0,0.35);}
+  .topic-header{
+    display:flex;align-items:center;gap:18px;padding:26px 30px;cursor:pointer;user-select:none;
+    transition:background .3s ease;
+  }
+  .topic-header:hover{background:rgba(255,255,255,0.02);}
+  .topic-num{
+    font-family:'LT Wave',sans-serif;font-size:14px;color:var(--yellow);
+    width:38px;height:38px;border-radius:11px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--grad-soft);border:1px solid rgba(255,150,0,0.25);
+    transition:transform .4s var(--ease), background .4s var(--ease), color .4s var(--ease);
+  }
+  .topic-block.open .topic-num{background:var(--grad);color:#140b00;transform:rotate(-6deg);}
+  .topic-name{font-family:'LT Wave',sans-serif;font-size:clamp(17px,2.2vw,21px);color:var(--off);flex:1;}
+  .topic-toggle{
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--line);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .45s var(--ease), border-color .45s var(--ease), background .45s var(--ease);
+  }
+  .topic-toggle svg{width:13px;height:13px;color:var(--mute);transition:color .3s ease;}
+  .topic-block.open .topic-toggle{transform:rotate(180deg);background:var(--grad);border-color:transparent;}
+  .topic-block.open .topic-toggle svg{color:#140b00;}
+  .topic-body{max-height:0;overflow:hidden;transition:max-height .7s var(--ease);}
+  .topic-content{padding:6px 30px 34px;}
+  .sub-section{margin-bottom:26px;}
+  .sub-section:last-child{margin-bottom:0;}
+  .sub-title{font-size:11.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--yellow);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .sub-title::before{content:'';width:14px;height:1px;background:var(--grad);}
+  .sub-section p{font-size:14.5px;color:var(--mute);line-height:1.75;}
+  .sub-section p strong{color:var(--off);font-weight:600;}
+  .info-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .info-list li{font-size:14px;color:var(--mute);line-height:1.6;display:flex;align-items:flex-start;gap:10px;}
+  .info-list li svg{width:13px;height:13px;color:var(--yellow);margin-top:4px;flex-shrink:0;}
+  .info-list li strong{color:var(--off);font-weight:600;}
+
+  /* pipeline flow */
+  .pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .pipe-step{
+    font-size:12.5px;color:var(--off);padding:9px 15px;border:1px solid var(--line);border-radius:100px;
+    background:rgba(255,255,255,0.02);white-space:nowrap;
+    transition:border-color .3s ease, transform .3s ease;
+  }
+  .pipe-step:hover{border-color:rgba(255,150,0,0.4);transform:translateY(-2px);}
+  .pipe-arrow{color:var(--mute-2);font-size:13px;}
+  .pipe-step.final{background:var(--grad);color:#140b00;font-weight:600;border-color:transparent;}
+
+  /* numbered flow steps */
+  .flow-steps{display:flex;flex-direction:column;gap:0;}
+  .flow-step{display:grid;grid-template-columns:44px 1fr;gap:18px;position:relative;padding-bottom:22px;}
+  .flow-step:last-child{padding-bottom:0;}
+  .flow-step::before{content:'';position:absolute;left:16px;top:36px;bottom:2px;width:1px;background:var(--line);}
+  .flow-step:last-child::before{display:none;}
+  .step-num{
+    width:33px;height:33px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'LT Wave',sans-serif;font-size:14px;color:var(--yellow);
+    background:var(--grad-soft);border:1px solid rgba(255,150,0,0.3);
+  }
+  .step-title{font-size:14.5px;font-weight:600;color:var(--off);margin-bottom:4px;margin-top:5px;}
+  .step-desc{font-size:13.5px;color:var(--mute);line-height:1.65;}
+
+  /* mini tags */
+  .mini-tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .mini-tag{font-size:12px;color:var(--mute);padding:6px 13px;border:1px solid var(--line);border-radius:100px;background:rgba(255,255,255,0.02);}
+  .mini-tag.hot{color:#140b00;background:var(--grad);border-color:transparent;font-weight:600;}
+
+  /* sequence cards (prova de conceito) */
+  .seq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .seq-card{padding:20px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,0.015);transition:transform .35s var(--ease), border-color .35s var(--ease);}
+  .seq-card:hover{transform:translateY(-4px);border-color:rgba(255,150,0,0.35);}
+  .seq-card .sq-num{font-family:'LT Wave',sans-serif;font-size:13px;color:var(--yellow);margin-bottom:10px;}
+  .seq-card h5{font-size:13.5px;font-weight:600;color:var(--off);margin-bottom:6px;}
+  .seq-card p{font-size:12.5px;color:var(--mute-2);line-height:1.6;}
+
+  /* ---------- next steps checklist ---------- */
+  .next-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .next-card{
+    border:1px solid var(--line);border-radius:20px;padding:32px 30px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+    transition:border-color .4s var(--ease);
+  }
+  .next-card:hover{border-color:rgba(255,150,0,0.3);}
+  .next-person{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+  .next-avatar{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'LT Wave',sans-serif;font-size:18px;color:#140b00;
+    background:var(--grad);
+  }
+  .next-name{font-family:'LT Wave',sans-serif;font-size:19px;color:var(--off);}
+  .next-progress{font-size:12px;color:var(--mute-2);margin-top:3px;}
+  .next-progress strong{color:var(--yellow);font-weight:600;}
+  .prog-track{height:3px;border-radius:100px;background:var(--line);margin-bottom:22px;overflow:hidden;}
+  .prog-fill{height:100%;width:0%;background:var(--grad);border-radius:100px;transition:width .6s var(--ease);}
+  .next-tasks{list-style:none;display:flex;flex-direction:column;gap:10px;}
+  .next-task{
+    display:flex;align-items:flex-start;gap:13px;
+    padding:15px 17px;border:1px solid var(--line);border-radius:13px;
+    font-size:13.8px;color:var(--mute);line-height:1.55;cursor:pointer;
+    background:rgba(255,255,255,0.012);
+    transition:border-color .3s ease, background .3s ease, color .3s ease;
+    user-select:none;
+  }
+  .next-task:hover{border-color:rgba(255,150,0,0.3);}
+  .task-check{
+    width:20px;height:20px;border-radius:6px;border:1.5px solid var(--mute-2);flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .3s var(--ease), border-color .3s var(--ease), transform .2s var(--ease);
+  }
+  .task-check svg{width:11px;height:11px;color:#140b00;opacity:0;transform:scale(0);transition:opacity .25s ease, transform .3s var(--ease);}
+  .next-task.done{color:var(--mute-2);background:rgba(255,150,0,0.04);border-color:rgba(255,150,0,0.2);}
+  .next-task.done .task-text{text-decoration:line-through;text-decoration-color:rgba(255,150,0,0.5);}
+  .next-task.done .task-check{background:var(--grad);border-color:transparent;transform:scale(1.05);}
+  .next-task.done .task-check svg{opacity:1;transform:scale(1);}
+  .next-task:active .task-check{transform:scale(0.85);}
+
+  /* ---------- closing ---------- */
+  .closing{text-align:center;padding:130px 0 120px;position:relative;overflow:hidden;}
+  .closing-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%, rgba(255,120,0,0.13), transparent 70%);z-index:0;}
+  .closing > *{position:relative;z-index:1;}
+  .closing .eyebrow{justify-content:center;margin:0 auto 26px;}
+  .closing h2{font-size:clamp(32px,5.4vw,64px);max-width:15em;margin:0 auto 22px;}
+  .closing p{max-width:520px;margin:0 auto 42px;color:var(--mute);font-size:16px;line-height:1.75;}
+  .cta-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:100px;font-size:14px;font-weight:600;transition:transform .35s var(--ease), box-shadow .35s var(--ease);position:relative;overflow:hidden;cursor:pointer;}
+  .btn-primary{background:var(--grad);color:#140b00;}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px -12px rgba(255,110,0,0.55);}
+  .btn-ghost{border:1px solid var(--line);color:var(--off);}
+  .btn-ghost:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.3);}
+  .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.35);transform:scale(0);animation:rippleAnim .6s linear;pointer-events:none;}
+  @keyframes rippleAnim{to{transform:scale(6);opacity:0;}}
+
+  /* ---------- back to top ---------- */
+  .back-top{
+    position:fixed;bottom:32px;right:32px;width:48px;height:48px;
+    background:var(--grad);border:none;border-radius:50%;color:#140b00;font-size:20px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:translateY(12px) scale(0.9);
+    transition:opacity .3s, transform .3s, box-shadow .3s;z-index:1000;
+    box-shadow:0 4px 20px rgba(255,140,0,0.3);
+  }
+  .back-top.visible{opacity:1;transform:none;}
+  .back-top:hover{box-shadow:0 6px 28px rgba(255,140,0,0.5);transform:translateY(-2px);}
+  .back-top:active{transform:scale(0.92);}
+
+  /* ---------- footer ---------- */
+  footer{padding:46px 0 40px;border-top:1px solid var(--line);}
+  .footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+  .footer-logo{height:20px;opacity:0.9;}
+  .footer-copy{font-size:12px;color:var(--mute-2);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .concl-grid{grid-template-columns:1fr;}
+    .next-grid{grid-template-columns:1fr;}
+    .seq-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    .cursor-glow{display:none;}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 22px;}
+    section{padding:80px 0;}
+    .topic-header{padding:20px 20px;}
+    .topic-content{padding:4px 20px 28px;}
+    .purpose-block{padding:28px 24px;}
+    .footer-inner{flex-direction:column;align-items:flex-start;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+    .reveal{opacity:1;transform:none;}
+    .hero h1 .line span{transform:none;}
+    .topic-body{max-height:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<header id="siteHeader">
+  <div class="wrap nav-inner">
+    <img class="nav-logo" src="data:image/png;base64,{{LOGO_BASE64}}" alt="Maicon Oliveira">
+    <nav class="nav-links">
+      <a class="nav-link" href="#proposito">Propósito</a>
+      <a class="nav-link" href="#conclusoes">Conclusões</a>
+      <a class="nav-link" href="#topicos">Tópicos</a>
+      <a class="nav-link" href="#proximos">Próximos passos</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-noise"></div>
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="hero-grid" id="heroGrid"></div>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-eyebrow eyebrow">Relatório de reunião · Parceria DIISPPAR</div>
+      <h1>
+        <span class="line"><span>Alinhamento operacional:</span></span>
+        <span class="line"><span class="grad-text">onboarding Gamarvel.</span></span>
+      </h1>
+      <p class="hero-sub">Resumo completo da reunião de alinhamento sobre onboarding de clientes, fluxo de trabalho, gestão de projetos e estratégia de conteúdo para a conta da Gamarvel.</p>
+      <div class="hero-meta">
+        <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>17 de julho</div>
+        <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 014-4h8a4 4 0 014 4v2"/><path d="M17 3.5a4 4 0 010 7"/></svg>Maicon e Jhoniquis</div>
+        <div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="13" height="16" rx="2"/><path d="M16 9l5-3v12l-5-3"/></svg>Google Meet</div>
+        <a class="pill" href="https://fathom.video/share/jr3Hd4spK6s_MNqMqrmAtWX1Rjntbzum" target="_blank" rel="noopener"><span class="dot"></span>Ver gravação completa</a>
+      </div>
+    </div>
+    <div class="scroll-cue"><div class="track"></div>Role para ver o relatório</div>
+  </section>
+
+  <!-- PROPÓSITO -->
+  <section id="proposito">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">01 · Contexto</div>
+        <h2>Propósito da reunião</h2>
+      </div>
+      <div class="purpose-block reveal reveal-d1">
+        <p>Alinhar o <strong>onboarding de clientes</strong>, o gerenciamento de projetos e o fluxo de trabalho da parceria, começando pela conta da <strong>Gamarvel</strong>, primeiro cliente a entrar na nova operação.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCLUSÕES -->
+  <section class="section-alt" id="conclusoes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">02 · Destaques</div>
+        <h2>Principais conclusões</h2>
+        <p>Os quatro pontos centrais definidos na reunião, que estruturam o início da operação.</p>
+      </div>
+      <div class="concl-grid">
+        <div class="concl-card reveal">
+          <div class="concl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg></div>
+          <h3>Onboarding escalonado</h3>
+          <p>A Gamarvel entra em <strong>20 de julho</strong>. A cobrança será escalonada pela data de pagamento de cada cliente, e não por uma data única, melhorando o fluxo de caixa e a organização dos projetos.</p>
+        </div>
+        <div class="concl-card reveal reveal-d1">
+          <div class="concl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg></div>
+          <h3>Workflow definido</h3>
+          <p>Produção organizada em um <strong>quadro no Trello</strong> para aprovações e um <strong>Google Drive compartilhado</strong> para os assets. Jhoniquis centraliza a comunicação com o cliente no Notion.</p>
+        </div>
+        <div class="concl-card reveal reveal-d2">
+          <div class="concl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/><path d="M9 21h6M10 17v4M14 17v4"/></svg></div>
+          <h3>Conteúdo com apoio de IA</h3>
+          <p>Jhoniquis usará <strong>ChatGPT e Claude</strong> para traduzir as ideias vagas da Gamarvel em copy estruturada, garantindo direcionamento claro para a equipe de produção.</p>
+        </div>
+        <div class="concl-card reveal reveal-d3">
+          <div class="concl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <h3>Gestão do cliente protegida</h3>
+          <p>Maicon assume a <strong>comunicação direta via WhatsApp</strong>, organizando os pedidos no Trello e protegendo a equipe de produção de feedbacks não estruturados.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TÓPICOS -->
+  <section id="topicos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">03 · Detalhamento</div>
+        <h2>Tópicos da reunião</h2>
+        <p>Toque em cada tópico para expandir os detalhes.</p>
+      </div>
+
+      <!-- Tópico 1 -->
+      <div class="topic-block reveal">
+        <div class="topic-header" onclick="toggleTopic(this)">
+          <div class="topic-num">01</div>
+          <div class="topic-name">Onboarding do cliente e cobrança</div>
+          <div class="topic-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="topic-body">
+          <div class="topic-content">
+            <div class="sub-section">
+              <div class="sub-title">Problema identificado</div>
+              <p>Uma data única de início para todos os clientes cria problemas de fluxo de caixa, já que as datas de pagamento são escalonadas.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Solução</div>
+              <p>Fazer o onboarding <strong>individualmente</strong>, conforme a data de pagamento de cada cliente.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Decisão</div>
+              <ul class="info-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Começar com a <strong>Gamarvel em 20 de julho</strong></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Testar o fluxo de trabalho com um cliente antes de escalar para os demais</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tópico 2 -->
+      <div class="topic-block reveal reveal-d1">
+        <div class="topic-header" onclick="toggleTopic(this)">
+          <div class="topic-num">02</div>
+          <div class="topic-name">Fluxo de gerenciamento de projeto</div>
+          <div class="topic-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="topic-body">
+          <div class="topic-content">
+            <div class="sub-section">
+              <div class="sub-title">Pipeline de produção no Trello</div>
+              <div class="pipeline">
+                <span class="pipe-step">Demandas e briefings</span><span class="pipe-arrow">→</span>
+                <span class="pipe-step">Copy em produção</span><span class="pipe-arrow">→</span>
+                <span class="pipe-step">Copy para aprovação</span><span class="pipe-arrow">→</span>
+                <span class="pipe-step">Design/edição em produção</span><span class="pipe-arrow">→</span>
+                <span class="pipe-step">Design/edição para aprovação</span><span class="pipe-arrow">→</span>
+                <span class="pipe-step final">Aprovado para postar</span>
+              </div>
+              <p style="margin-top:16px;">Etiquetas indicam o status de cada card, centralizando feedbacks e aprovações para reduzir a sobrecarga de comunicação.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Notion como hub do cliente</div>
+              <p>Jhoniquis usará o Notion como calendário simplificado e repositório dos conteúdos finais, <strong>protegendo a equipe de produção</strong> do feedback não estruturado da Gamarvel, que envolve múltiplas opiniões e pedidos vagos.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Google Drive compartilhado</div>
+              <ul class="info-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Estrutura: <strong>Pasta do Cliente</strong> com Vídeos Brutos e Vídeos Editados</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Fonte única da verdade para todos os assets, evitando problemas de versão</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tópico 3 -->
+      <div class="topic-block reveal reveal-d2">
+        <div class="topic-header" onclick="toggleTopic(this)">
+          <div class="topic-num">03</div>
+          <div class="topic-name">Estratégia para o cliente Gamarvel</div>
+          <div class="topic-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="topic-body">
+          <div class="topic-content">
+            <div class="sub-section">
+              <div class="sub-title">Perfil do cliente</div>
+              <p>A Gamarvel assessora provedores de internet em gestão, processos e análise de dados. Produto-chave: <strong>Poli</strong>, um sistema de dashboard de dados. O desafio: feedbacks vagos, não estruturados e com múltiplas partes envolvidas, gerando revisões ineficientes.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Processo de tradução com IA</div>
+              <div class="flow-steps">
+                <div class="flow-step">
+                  <div class="step-num">1</div>
+                  <div><div class="step-title">Contexto</div><div class="step-desc">Fornecer à IA o briefing completo do cliente e as informações da empresa.</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">2</div>
+                  <div><div class="step-title">Entrada</div><div class="step-desc">Colar a ideia do cliente ou o material de referência recebido.</div></div>
+                </div>
+                <div class="flow-step">
+                  <div class="step-num">3</div>
+                  <div><div class="step-title">Saída</div><div class="step-desc">Solicitar copy estruturada em formato específico, como carrossel de 5 páginas com CTA na última, mais legenda pronta para uso.</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Projeto inicial: Casa Tec</div>
+              <p>Vídeo em estilo documental para a Casa Tec, cliente da Gamarvel: reaproveitar uma entrevista longa em uma <strong>série de vídeos curtos e impactantes</strong> de depoimento, formato mais engajador e alinhado à preferência da Gamarvel por edições dinâmicas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tópico 4 -->
+      <div class="topic-block reveal reveal-d3">
+        <div class="topic-header" onclick="toggleTopic(this)">
+          <div class="topic-num">04</div>
+          <div class="topic-name">Branding interno da agência</div>
+          <div class="topic-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></div>
+        </div>
+        <div class="topic-body">
+          <div class="topic-content">
+            <div class="sub-section">
+              <div class="sub-title">Recomendação</div>
+              <p>Mesmo querendo delegar a criação de conteúdo, <strong>Jhoniquis deve aparecer nos conteúdos</strong> para construir marca pessoal e autoridade. A presença do dono é essencial para gerar confiança e uma voz única. Primeiro passo: criar um lote de vídeos simples e informativos como base de conteúdo.</p>
+            </div>
+            <div class="sub-section">
+              <div class="sub-title">Prova de conceito: histórias de sucesso em 3 partes</div>
+              <div class="seq-grid">
+                <div class="seq-card"><div class="sq-num">Parte 01</div><h5>Carrossel</h5><p>"Antes e depois" mostrando o crescimento do cliente.</p></div>
+                <div class="seq-card"><div class="sq-num">Parte 02</div><h5>Post estático</h5><p>Métricas e conquistas principais do case.</p></div>
+                <div class="seq-card"><div class="sq-num">Parte 03</div><h5>Reel</h5><p>Depoimento em vídeo genuíno do cliente.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PRÓXIMOS PASSOS -->
+  <section class="section-alt" id="proximos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">04 · Ações</div>
+        <h2>Próximos passos</h2>
+        <p>Checklist interativo com as responsabilidades de cada um. Toque para marcar como concluído.</p>
+      </div>
+      <div class="next-grid">
+
+        <div class="next-card reveal" data-person="jhoniquis">
+          <div class="next-person">
+            <div class="next-avatar">J</div>
+            <div>
+              <div class="next-name">Jhoniquis</div>
+              <div class="next-progress"><strong class="done-count">0</strong> de <span class="total-count">4</span> concluídas</div>
+            </div>
+          </div>
+          <div class="prog-track"><div class="prog-fill"></div></div>
+          <ul class="next-tasks">
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Adicionar Maicon ao grupo de WhatsApp da Gamarvel</span></li>
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Fornecer o link do Drive "Visita Casa Tec" para o Maicon</span></li>
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Criar copy estruturada para todos os conteúdos da Gamarvel usando IA</span></li>
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Desenvolver um template geral de briefing de cliente</span></li>
+          </ul>
+        </div>
+
+        <div class="next-card reveal reveal-d1" data-person="maicon">
+          <div class="next-person">
+            <div class="next-avatar">M</div>
+            <div>
+              <div class="next-name">Maicon</div>
+              <div class="next-progress"><strong class="done-count">0</strong> de <span class="total-count">3</span> concluídas</div>
+            </div>
+          </div>
+          <div class="prog-track"><div class="prog-fill"></div></div>
+          <ul class="next-tasks">
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Configurar o quadro do Trello da Gamarvel e o Google Drive compartilhado</span></li>
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Compartilhar o link especializado do ChatGPT para geração de copy</span></li>
+            <li class="next-task" onclick="toggleCheck(this)"><span class="task-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="task-text">Colocar na fila o projeto de vídeo da Casa Tec para início em 20 de julho</span></li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <div class="closing-bg"></div>
+    <div class="wrap">
+      <div class="eyebrow reveal">Registro concluído</div>
+      <h2 class="reveal reveal-d1">Alinhados e prontos <span class="grad-text">para o dia 20.</span></h2>
+      <p class="reveal reveal-d2">Qualquer dúvida sobre os pontos dessa reunião, é só revisitar este relatório ou assistir a gravação completa.</p>
+      <div class="cta-row reveal reveal-d3">
+        <a class="btn btn-primary" href="https://fathom.video/share/jr3Hd4spK6s_MNqMqrmAtWX1Rjntbzum" target="_blank" rel="noopener">Assistir gravação</a>
+        <a class="btn btn-ghost" href="mailto:maiconbrandingdesign@gmail.com">Falar com Maicon</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <img class="footer-logo" src="data:image/png;base64,{{LOGO_BASE64}}" alt="Maicon Oliveira">
+    <div class="footer-copy">Relatório de reunião · Onboarding Gamarvel · Parceria DIISPPAR</div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" aria-label="Voltar ao topo">↑</button>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  const progressBar = document.getElementById('progressBar');
+  const backTop = document.getElementById('backTop');
+
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 40);
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progressBar.style.width = scrolled + '%';
+    backTop.classList.toggle('visible', window.scrollY > 600);
+  }, {passive:true});
+
+  backTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  // cursor glow
+  const glow = document.getElementById('cursorGlow');
+  if(window.matchMedia('(pointer:fine)').matches){
+    document.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+      glow.classList.add('active');
+    });
+    document.addEventListener('mouseleave', () => glow.classList.remove('active'));
+  }
+
+  // reveal on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        observer.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.15, rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // hero grid parallax
+  const heroGrid = document.getElementById('heroGrid');
+  const heroSection = document.querySelector('.hero');
+  if(heroGrid && window.matchMedia('(pointer:fine)').matches){
+    heroSection.addEventListener('mousemove', (e) => {
+      const r = heroSection.getBoundingClientRect();
+      const x = (e.clientX - r.left)/r.width - 0.5;
+      const y = (e.clientY - r.top)/r.height - 0.5;
+      heroGrid.style.transform = `translate(${x*14}px, ${y*14}px)`;
+    });
+  }
+
+  // spotlight on conclusion cards
+  document.querySelectorAll('.concl-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', ((e.clientX - rect.left)/rect.width*100) + '%');
+      card.style.setProperty('--my', ((e.clientY - rect.top)/rect.height*100) + '%');
+    });
+  });
+
+  // topic accordion with smooth height
+  function toggleTopic(headerEl){
+    const block = headerEl.closest('.topic-block');
+    const body = block.querySelector('.topic-body');
+    const isOpen = block.classList.contains('open');
+    if(isOpen){
+      body.style.maxHeight = body.scrollHeight + 'px';
+      requestAnimationFrame(() => { body.style.maxHeight = '0px'; });
+      block.classList.remove('open');
+    } else {
+      block.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+      body.addEventListener('transitionend', function onEnd(ev){
+        if(ev.propertyName === 'max-height' && block.classList.contains('open')){
+          body.style.maxHeight = 'none';
+        }
+        body.removeEventListener('transitionend', onEnd);
+      });
+    }
+  }
+
+  // open first topic by default
+  window.addEventListener('load', () => {
+    const first = document.querySelector('.topic-block');
+    if(first){ toggleTopic(first.querySelector('.topic-header')); }
+  });
+
+  // checklist with per-person progress
+  function toggleCheck(taskEl){
+    taskEl.classList.toggle('done');
+    const card = taskEl.closest('.next-card');
+    const tasks = card.querySelectorAll('.next-task');
+    const done = card.querySelectorAll('.next-task.done').length;
+    card.querySelector('.done-count').textContent = done;
+    card.querySelector('.prog-fill').style.width = (done / tasks.length * 100) + '%';
+  }
+
+  // ripple effect on buttons
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('click', function(e){
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const rect = this.getBoundingClientRect();
+      r.style.left = (e.clientX - rect.left) + 'px';
+      r.style.top = (e.clientY - rect.top) + 'px';
+      r.style.width = r.style.height = Math.max(rect.width, rect.height) + 'px';
+      r.style.marginLeft = r.style.marginTop = -(Math.max(rect.width, rect.height)/2) + 'px';
+      this.appendChild(r);
+      setTimeout(() => r.remove(), 650);
+    });
+  });
+
+  // active nav links
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, {threshold:0.35});
+  sections.forEach(sec => navObserver.observe(sec));
+</script>
+
+</body>
+</html>
